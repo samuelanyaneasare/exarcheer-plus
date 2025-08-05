@@ -1,0 +1,148 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  password  String
+  role      UserRole @default(TEACHER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  profile   Profile?
+  questions Question[]
+  exams     Exam[]
+
+  @@map("users")
+}
+
+model Profile {
+  id           String   @id @default(cuid())
+  institution  String
+  bio          String?
+  avatar       String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relations
+  userId       String   @unique
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  programs     Program[]
+
+  @@map("profiles")
+}
+
+model Program {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  profileId   String
+  profile     Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  courses     Course[]
+
+  @@map("programs")
+}
+
+model Course {
+  id          String   @id @default(cuid())
+  name        String
+  code        String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  programId   String
+  program     Program   @relation(fields: [programId], references: [id], onDelete: Cascade)
+  questions   Question[]
+
+  @@map("courses")
+}
+
+model Question {
+  id          String       @id @default(cuid())
+  text        String
+  options     String[]     // Array of answer options
+  correctIndex Int         // Index of correct answer in options array
+  difficulty  Difficulty   @default(MEDIUM)
+  type        QuestionType @default(MULTIPLE_CHOICE)
+  isAIGenerated Boolean    @default(false)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  // Relations
+  courseId    String
+  course      Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  examQuestions ExamQuestion[]
+
+  @@map("questions")
+}
+
+model Exam {
+  id          String   @id @default(cuid())
+  title       String
+  subject     String
+  date        DateTime
+  duration    Int      // Duration in minutes
+  instructions String?
+  isPublished Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  examQuestions ExamQuestion[]
+
+  @@map("exams")
+}
+
+model ExamQuestion {
+  id       String @id @default(cuid())
+  position Int    // Order of question in exam
+
+  // Relations
+  examId     String
+  exam       Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
+  questionId String
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([examId, questionId])
+  @@map("exam_questions")
+}
+
+enum UserRole {
+  TEACHER
+  STUDENT
+  ADMIN
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum QuestionType {
+  MULTIPLE_CHOICE
+  TRUE_FALSE
+  SHORT_ANSWER
+  ESSAY
+} 
