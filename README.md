@@ -37,8 +37,8 @@ Exacheer is a modern, AI-powered exam management platform designed for educators
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/samuelanyaneasare/exacheer.git
-cd exacheer
+git clone https://github.com/samuelanyaneasare/exarcheer-plus.git
+cd exarcheer-plus
 ```
 
 ### 2. Install Dependencies
