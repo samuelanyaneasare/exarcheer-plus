@@ -41,8 +41,6 @@ git clone https://github.com/samuelanyaneasare/exacheer.git
 cd exacheer
 ```
 
-**Note**: Replace `samuelanyaneasare` with the actual GitHub username or use the correct repository URL.
-
 ### 2. Install Dependencies
 
 ```bash
